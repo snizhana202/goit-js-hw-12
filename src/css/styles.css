@@ -29,7 +29,7 @@
   border-color: #000;
 }
 
-.form > button {
+.search-btn {
   background-color: #4e75ff;
   border: none;
   border-radius: 8px;
@@ -43,7 +43,7 @@
   color: #fff;
 }
 
-.form > button:hover {
+.search-btn:hover {
   background-color: #6c8cff;
 }
 
@@ -107,4 +107,12 @@
   gap: 12px;
   align-items: center;
   text-align: center;
+}
+
+
+.load-more {
+  align-self: center;
+  width: 125px;
+  height: 40px;
+  margin: 20px auto;
 }

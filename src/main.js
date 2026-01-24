@@ -1,22 +1,33 @@
-import { getImagesByQuery } from './js/pixabay-api.js';
+import { getImagesByQuery, PER_PAGE } from './js/pixabay-api.js';
 import {
   createGallery,
   clearGallery,
   showLoader,
   hideLoader,
+  showLoadMoreButton,
+  hideLoadMoreButton,
 } from './js/render-functions.js';
 
 import iziToast from 'izitoast';
 import 'izitoast/dist/css/iziToast.min.css';
 
 const form = document.querySelector('.form');
+const loadMoreBtn = document.querySelector('.load-more');
 
-form.addEventListener('submit', event => {
+let page = 1;
+let query = '';
+
+hideLoadMoreButton();
+
+form.addEventListener('submit', onSearch);
+loadMoreBtn.addEventListener('click', onLoadMore);
+
+async function onSearch(event) {
   event.preventDefault();
 
-  const query = event.target.elements['search-text'].value.trim();
+  const searchValue  = event.target.elements['search-text'].value.trim();
 
-  if (!query) {
+  if (!searchValue ) {
     iziToast.error({
       message: 'Please enter a search term',
       position: 'topRight',
@@ -24,29 +35,63 @@ form.addEventListener('submit', event => {
     return;
   }
 
+  query = searchValue ;
+  page = 1;
+
   clearGallery();
+  hideLoadMoreButton();
   showLoader();
 
-  getImagesByQuery(query)
-    .then(data => {
-      if (data.hits.length === 0) {
-        iziToast.warning({
-          message:
-            'Sorry, there are no images matching your search query. Please, try again!',
-          position: 'topRight',
-        });
-        return;
-      }
-      createGallery(data.hits);
-    })
-    .catch(error => {
-      iziToast.error({
-        message: `Something went wrong. Try again later.`,
+  try {
+    const data = await getImagesByQuery(query, page);
+    if (data.hits.length === 0) {
+      iziToast.warning({
+        message:
+          'Sorry, there are no images matching your search query. Please, try again!',
         position: 'topRight',
       });
-    })
-    .finally(() => {
-      hideLoader();
-      form.reset();
+      return;
+    }
+
+    createGallery(data.hits);
+
+    if (data.totalHits > PER_PAGE) {
+      showLoadMoreButton();
+    }
+  } catch (error) {
+    iziToast.error({
+      message: `Something went wrong. Try again later.`,
+      position: 'topRight',
     });
-});
+  } finally {
+    hideLoader();
+    form.reset();
+  }
+}
+
+async function onLoadMore(event) {
+  page += 1;
+  showLoader();
+
+  try {
+    const data = await getImagesByQuery(query, page);
+    createGallery(data.hits);
+    const shownImages = page * PER_PAGE;
+
+    if (shownImages >= data.totalHits) {
+      hideLoadMoreButton();
+      iziToast.info({
+        message: "We're sorry, but you've reached the end of search results.",
+        position: 'topRight',
+      });
+    }
+
+  } catch (error) {
+    iziToast.error({
+      message: 'Something went wrong. Try again later.',
+      position: 'topRight',
+    });
+  } finally {
+    hideLoader();
+  }
+}
