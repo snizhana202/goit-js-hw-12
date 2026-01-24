@@ -4,7 +4,6 @@ const BASE_URL = 'https://pixabay.com/api/';
 const API_KEY = '54209854-0adaa80dd2bf4b1ccab9da3dc';
 const PER_PAGE = 15;
 
-
 export async function getImagesByQuery(query, page) {
   const params = {
     key: API_KEY,

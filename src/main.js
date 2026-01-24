@@ -25,9 +25,9 @@ loadMoreBtn.addEventListener('click', onLoadMore);
 async function onSearch(event) {
   event.preventDefault();
 
-  const searchValue  = event.target.elements['search-text'].value.trim();
+  const searchValue = event.target.elements['search-text'].value.trim();
 
-  if (!searchValue ) {
+  if (!searchValue) {
     iziToast.error({
       message: 'Please enter a search term',
       position: 'topRight',
@@ -35,7 +35,7 @@ async function onSearch(event) {
     return;
   }
 
-  query = searchValue ;
+  query = searchValue;
   page = 1;
 
   clearGallery();
@@ -45,6 +45,7 @@ async function onSearch(event) {
   try {
     const data = await getImagesByQuery(query, page);
     if (data.hits.length === 0) {
+      hideLoadMoreButton();
       iziToast.warning({
         message:
           'Sorry, there are no images matching your search query. Please, try again!',
@@ -76,6 +77,16 @@ async function onLoadMore(event) {
   try {
     const data = await getImagesByQuery(query, page);
     createGallery(data.hits);
+
+    const { height: cardHeight } = document
+      .querySelector('.gallery-item')
+      .getBoundingClientRect();
+
+    window.scrollBy({
+      top: cardHeight * 2,
+      behavior: 'smooth',
+    });
+
     const shownImages = page * PER_PAGE;
 
     if (shownImages >= data.totalHits) {
@@ -85,7 +96,6 @@ async function onLoadMore(event) {
         position: 'topRight',
       });
     }
-
   } catch (error) {
     iziToast.error({
       message: 'Something went wrong. Try again later.',
