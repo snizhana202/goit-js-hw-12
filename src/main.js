@@ -44,8 +44,8 @@ async function onSearch(event) {
 
   try {
     const data = await getImagesByQuery(query, page);
+
     if (data.hits.length === 0) {
-      hideLoadMoreButton();
       iziToast.warning({
         message:
           'Sorry, there are no images matching your search query. Please, try again!',
@@ -56,9 +56,15 @@ async function onSearch(event) {
 
     createGallery(data.hits);
 
-    if (data.totalHits > PER_PAGE) {
-      showLoadMoreButton();
+    if (data.totalHits <= PER_PAGE) {
+      iziToast.info({
+        message: "You've reached the end of search results.",
+        position: 'topRight',
+      });
+      return;
     }
+
+    showLoadMoreButton();
   } catch (error) {
     iziToast.error({
       message: `Something went wrong. Try again later.`,
@@ -70,12 +76,15 @@ async function onSearch(event) {
   }
 }
 
-async function onLoadMore(event) {
+async function onLoadMore() {
   page += 1;
+
+  hideLoadMoreButton();
   showLoader();
 
   try {
     const data = await getImagesByQuery(query, page);
+
     createGallery(data.hits);
 
     const { height: cardHeight } = document
@@ -90,12 +99,14 @@ async function onLoadMore(event) {
     const shownImages = page * PER_PAGE;
 
     if (shownImages >= data.totalHits) {
-      hideLoadMoreButton();
       iziToast.info({
         message: "We're sorry, but you've reached the end of search results.",
         position: 'topRight',
       });
+      return;
     }
+
+    showLoadMoreButton();
   } catch (error) {
     iziToast.error({
       message: 'Something went wrong. Try again later.',
